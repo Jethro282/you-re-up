@@ -5,18 +5,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
-<title>You're Up! – Let the spinner decide</title>
+
+<!-- PWA SETTINGS -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="You're Up!">
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+
+<title>You're Up!</title>
 
 <style>
-:root {
-    --background: #0b1120;
-    --panel: #111827;
-    --field: #1e293b;
-    --border: #475569;
-    --gold: #fbbf24;
-    --muted: #94a3b8;
-    --white: #f8fafc;
-}
 
 * {
     box-sizing: border-box;
@@ -24,32 +25,35 @@
 
 body {
     margin: 0;
-    min-height: 100dvh;
-    background: var(--background);
-    color: var(--white);
-    font-family: Arial, Helvetica, sans-serif;
-    -webkit-tap-highlight-color: transparent;
+    background: #0b1120;
+    color: #f8fafc;
+    font-family: Arial, sans-serif;
 }
 
-.app {
+main {
     max-width: 600px;
     min-height: 100dvh;
     margin: auto;
-    padding: 22px 16px;
+    background: #111827;
     text-align: center;
-    background: var(--panel);
+    padding: max(22px, env(safe-area-inset-top))
+             16px
+             max(22px, env(safe-area-inset-bottom));
 }
 
 h1 {
     margin: 5px 0;
     font-size: 32px;
-    font-weight: 900;
     letter-spacing: 3px;
 }
 
-.subtitle {
-    color: var(--muted);
+.subtitle, .hint {
+    color: #94a3b8;
     font-size: 14px;
+    line-height: 1.5;
+}
+
+.subtitle {
     margin: 8px 0 24px;
 }
 
@@ -58,38 +62,33 @@ button, input, select {
 }
 
 button {
-    border: none;
+    border: 0;
     border-radius: 12px;
     padding: 14px;
-    font-weight: bold;
     color: white;
     background: #334155;
+    font-weight: bold;
     cursor: pointer;
     touch-action: manipulation;
 }
 
-button:active {
-    filter: brightness(1.15);
-}
-
 button:disabled {
-    opacity: 0.4;
+    opacity: .4;
     cursor: default;
 }
 
 .tabs {
     display: flex;
     gap: 6px;
-    background: var(--field);
-    border-radius: 14px;
+    background: #1e293b;
     padding: 5px;
-    margin-bottom: 20px;
+    border-radius: 14px;
 }
 
 .tabs button {
     flex: 1;
-    font-size: 14px;
     background: transparent;
+    font-size: 14px;
 }
 
 .tabs button.active {
@@ -108,26 +107,17 @@ input, select {
     width: 100%;
     min-width: 0;
     padding: 12px;
-    background: var(--field);
+    background: #1e293b;
     color: white;
-    border: 1px solid var(--border);
+    border: 1px solid #475569;
     border-radius: 9px;
     font-size: 16px;
-    outline: none;
-}
-
-input:focus, select:focus {
-    border-color: var(--gold);
 }
 
 .names {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 9px;
-}
-
-.name-field {
-    border-left: 5px solid;
 }
 
 #actionTitle {
@@ -141,17 +131,16 @@ input:focus, select:focus {
     width: 100%;
     max-width: 340px;
     margin: 12px auto;
-    transition: max-width 0.3s ease;
+    transition: max-width .3s;
 }
 
-.app.playing #stage {
+.playing #stage {
     max-width: min(550px, 58dvh);
 }
 
 svg {
-    display: block;
     width: 100%;
-    height: auto;
+    display: block;
     overflow: visible;
 }
 
@@ -161,57 +150,44 @@ svg {
 
 #hub {
     cursor: pointer;
-    outline: none;
-}
-
-#hub:focus-visible circle {
-    stroke: #fbbf24;
 }
 
 #result {
     font-size: clamp(22px, 6vw, 34px);
     font-weight: 900;
-    color: var(--gold);
+    color: #fbbf24;
     margin: 12px 0;
     overflow-wrap: anywhere;
 }
 
-#result.reveal {
-    animation: reveal 0.5s ease-out;
+.reveal {
+    animation: reveal .5s ease-out;
 }
 
 @keyframes reveal {
-    0% {
+    from {
         opacity: 0;
-        transform: scale(0.75);
+        transform: scale(.75);
     }
-    70% {
-        transform: scale(1.06);
-    }
-    100% {
+
+    to {
         opacity: 1;
         transform: scale(1);
     }
 }
 
-.primary {
+.primary, .secondary {
     width: 100%;
+}
+
+.primary {
     background: linear-gradient(135deg, #f59e0b, #b45309);
     font-size: 18px;
     padding: 16px;
 }
 
 .secondary {
-    width: 100%;
     margin-top: 10px;
-    background: #334155;
-}
-
-.hint {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.5;
-    margin: 15px 0;
 }
 
 .footer {
@@ -221,12 +197,12 @@ svg {
     letter-spacing: 1px;
 }
 
-.app.playing .subtitle,
-.app.playing .footer {
+.playing .subtitle,
+.playing .footer {
     display: none;
 }
 
-.app.playing h1 {
+.playing h1 {
     font-size: 24px;
 }
 
@@ -234,51 +210,40 @@ svg {
     display: none !important;
 }
 
-@media (max-width: 360px) {
-    .app {
-        padding: 15px 10px;
-    }
-
-    .tabs button {
-        font-size: 12px;
-        padding: 12px 5px;
-    }
-}
 </style>
 </head>
 
 <body>
 
-<main class="app" id="app">
+<main id="app">
 
     <h1>YOU'RE UP!</h1>
-    <div class="subtitle">Let the spinner decide.</div>
+
+    <div class="subtitle">
+        Let the spinner decide.
+    </div>
 
     <!-- CUSTOMISATION SETTINGS -->
 
     <section id="setup">
 
         <div class="tabs">
-            <button id="pointMode" class="active">
+
+            <button id="pointMode">
                 Point &amp; Spin
             </button>
 
             <button id="nameMode">
                 Name &amp; Spin
             </button>
+
         </div>
 
-        <label for="armCount">Number of arms</label>
+        <label for="armCount">
+            Number of arms
+        </label>
 
-        <select id="armCount">
-            <option value="2">2 arms</option>
-            <option value="3" selected>3 arms</option>
-            <option value="4">4 arms</option>
-            <option value="5">5 arms</option>
-            <option value="6">6 arms</option>
-            <option value="7">7 arms</option>
-            <option value="8">8 arms</option>
-        </select>
+        <select id="armCount"></select>
 
         <div id="nameSettings" hidden>
 
@@ -288,10 +253,8 @@ svg {
 
             <input
                 id="actionInput"
-                type="text"
-                placeholder="e.g. Who's buying the next round?"
                 maxlength="80"
-                autocomplete="off"
+                placeholder="Who's buying the next round?"
             >
 
             <label>Participant names</label>
@@ -322,38 +285,45 @@ svg {
 
                 <linearGradient id="steel"
                     x1="0" y1="0" x2="1" y2="1">
+
                     <stop stop-color="#94a3b8"/>
                     <stop offset=".5" stop-color="#475569"/>
                     <stop offset="1" stop-color="#1e293b"/>
+
                 </linearGradient>
 
                 <linearGradient id="gold"
                     x1="0" y1="0" x2="1" y2="1">
+
                     <stop stop-color="#fde68a"/>
                     <stop offset=".5" stop-color="#f59e0b"/>
                     <stop offset="1" stop-color="#b45309"/>
+
                 </linearGradient>
 
                 <radialGradient id="base">
+
                     <stop stop-color="#243244"/>
                     <stop offset="1" stop-color="#0b1220"/>
+
                 </radialGradient>
 
                 <filter id="shadow"
                     x="-30%" y="-30%"
                     width="160%" height="160%">
+
                     <feDropShadow
                         dx="0"
                         dy="3"
                         stdDeviation="4"
-                        flood-color="#000000"
                         flood-opacity=".4"
                     />
+
                 </filter>
 
             </defs>
 
-            <!-- Outer spinner housing -->
+            <!-- SPINNER HOUSING -->
 
             <circle
                 cx="200" cy="200" r="190"
@@ -374,14 +344,13 @@ svg {
                 cx="200" cy="200" r="163"
                 fill="none"
                 stroke="#334155"
-                stroke-width="1"
             />
 
-            <!-- Rotating arms -->
+            <!-- ROTATING ARMS -->
 
             <g id="rotor"></g>
 
-            <!-- Fixed arrow for Name & Spin -->
+            <!-- FIXED POINTER -->
 
             <g id="fixedPointer">
 
@@ -390,12 +359,11 @@ svg {
                     fill="#fbbf24"
                     stroke="#111827"
                     stroke-width="2"
-                    filter="url(#shadow)"
                 />
 
             </g>
 
-            <!-- Centre spin button -->
+            <!-- CENTRE SPIN BUTTON -->
 
             <g id="hub"
                role="button"
@@ -407,24 +375,24 @@ svg {
                     fill="#0f172a"
                     stroke="#94a3b8"
                     stroke-width="3"
-                    filter="url(#shadow)"
                 />
 
                 <circle
                     cx="200" cy="200" r="35"
                     fill="url(#steel)"
-                    stroke="#64748b"
-                    stroke-width="1"
                 />
 
                 <text
                     id="hubText"
-                    x="200" y="205"
+                    x="200"
+                    y="205"
                     fill="white"
                     text-anchor="middle"
                     font-size="15"
                     font-weight="bold">
+
                     SPIN
+
                 </text>
 
             </g>
@@ -433,9 +401,11 @@ svg {
 
     </div>
 
-    <!-- RESULTS AND BUTTONS -->
+    <!-- RESULT -->
 
     <div id="result" aria-live="polite"></div>
+
+    <!-- BUTTONS -->
 
     <button id="spinButton" class="primary">
         SPIN
@@ -454,19 +424,22 @@ svg {
     </p>
 
     <div class="footer">
-        YOU'RE UP! &bull; VERSION 1.0
+        YOU'RE UP! &bull; VERSION 1.1
     </div>
 
 </main>
 
 <script>
 
+// ==========================================
+// APP SETTINGS
+// ==========================================
+
 const $ = id => document.getElementById(id);
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-const STORAGE_KEY = "youre-up-settings-v1";
+const key = "youre-up-settings-v1";
 
-const colours = [
+const colors = [
     "#b7791f",
     "#2563eb",
     "#059669",
@@ -481,21 +454,62 @@ let mode = "point";
 let armCount = 3;
 let names = Array(8).fill("");
 let action = "Who's shout?";
-
 let rotation = 0;
 let spinning = false;
 let playing = false;
-let spinAnimation = null;
 
 
 // ==========================================
-// SAVE AND LOAD SETTINGS
+// LOAD SAVED SETTINGS
 // ==========================================
 
-function saveSettings() {
+try {
+
+    const s = JSON.parse(localStorage.getItem(key));
+
+    if (s) {
+
+        mode = s.mode === "name" ? "name" : "point";
+
+        if (
+            Number.isInteger(s.armCount) &&
+            s.armCount >= 2 &&
+            s.armCount <= 8
+        ) {
+            armCount = s.armCount;
+        }
+
+        if (Array.isArray(s.names)) {
+
+            names = Array.from(
+                { length: 8 },
+                (_, i) =>
+                    typeof s.names[i] === "string"
+                        ? s.names[i].slice(0, 22)
+                        : ""
+            );
+
+        }
+
+        if (typeof s.action === "string") {
+            action = s.action.slice(0, 80);
+        }
+
+    }
+
+} catch (e) {}
+
+
+// ==========================================
+// SAVE SETTINGS
+// ==========================================
+
+function save() {
+
     try {
+
         localStorage.setItem(
-            STORAGE_KEY,
+            key,
             JSON.stringify({
                 mode,
                 armCount,
@@ -503,139 +517,35 @@ function saveSettings() {
                 action
             })
         );
-    } catch (error) {
-        // App still works if storage is unavailable.
-    }
-}
 
-function loadSettings() {
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem(STORAGE_KEY)
-        );
+    } catch (e) {}
 
-        if (!saved) return;
-
-        mode = saved.mode === "name"
-            ? "name"
-            : "point";
-
-        const count = Number(saved.armCount);
-
-        if (
-            Number.isInteger(count) &&
-            count >= 2 &&
-            count <= 8
-        ) {
-            armCount = count;
-        }
-
-        if (Array.isArray(saved.names)) {
-            names = Array.from(
-                { length: 8 },
-                (_, i) =>
-                    typeof saved.names[i] === "string"
-                        ? saved.names[i].slice(0, 22)
-                        : ""
-            );
-        }
-
-        if (typeof saved.action === "string") {
-            action = saved.action.slice(0, 80);
-        }
-
-    } catch (error) {
-        // Use default settings.
-    }
 }
 
 
 // ==========================================
-// SVG ELEMENT HELPER
+// SVG HELPER
 // ==========================================
 
-function svgElement(tag, attributes, parent, text) {
+function el(tag, attrs, parent, txt) {
 
-    const element = document.createElementNS(
-        SVG_NS,
+    const e = document.createElementNS(
+        "http://www.w3.org/2000/svg",
         tag
     );
 
-    Object.entries(attributes).forEach(
-        ([key, value]) => {
-            element.setAttribute(key, value);
-        }
+    Object.entries(attrs).forEach(
+        ([k, v]) => e.setAttribute(k, v)
     );
 
-    if (text !== undefined) {
-        element.textContent = text;
+    if (txt !== undefined) {
+        e.textContent = txt;
     }
 
-    parent.appendChild(element);
+    parent.append(e);
 
-    return element;
-}
+    return e;
 
-
-// ==========================================
-// RANDOM NUMBER GENERATOR
-// ==========================================
-
-function randomFraction() {
-
-    if (window.crypto && window.crypto.getRandomValues) {
-
-        const values = new Uint32Array(1);
-
-        window.crypto.getRandomValues(values);
-
-        return values[0] / 4294967296;
-    }
-
-    return Math.random();
-}
-
-
-// ==========================================
-// PARTICIPANT NAME FIELDS
-// ==========================================
-
-function createNameFields() {
-
-    const container = $("nameFields");
-
-    container.replaceChildren();
-
-    for (let i = 0; i < armCount; i++) {
-
-        const input = document.createElement("input");
-
-        input.type = "text";
-        input.placeholder = "Person " + (i + 1);
-        input.value = names[i];
-        input.maxLength = 22;
-        input.autocomplete = "off";
-        input.className = "name-field";
-
-        input.style.borderLeftColor = colours[i];
-
-        input.setAttribute(
-            "aria-label",
-            "Participant " + (i + 1)
-        );
-
-        input.addEventListener("input", () => {
-
-            names[i] = input.value;
-
-            drawSpinner();
-            validateSettings();
-            saveSettings();
-
-        });
-
-        container.appendChild(input);
-    }
 }
 
 
@@ -643,25 +553,64 @@ function createNameFields() {
 // VALIDATE SETTINGS
 // ==========================================
 
-function validateSettings() {
+function valid() {
 
-    const valid =
+    const ok =
         mode === "point" ||
         (
-            action.trim().length > 0 &&
-            names
-                .slice(0, armCount)
-                .every(name => name.trim().length > 0)
+            action.trim() &&
+            names.slice(0, armCount).every(n => n.trim())
         );
 
-    $("spinButton").disabled = !valid;
+    $("spinButton").disabled = !ok;
 
     $("hub").setAttribute(
         "aria-disabled",
-        String(!valid || spinning)
+        String(!ok || spinning)
     );
 
-    return valid;
+    return ok;
+
+}
+
+
+// ==========================================
+// PARTICIPANT NAME FIELDS
+// ==========================================
+
+function fields() {
+
+    $("nameFields").replaceChildren();
+
+    for (let i = 0; i < armCount; i++) {
+
+        const e = document.createElement("input");
+
+        e.value = names[i];
+        e.placeholder = "Person " + (i + 1);
+        e.maxLength = 22;
+        e.autocomplete = "off";
+
+        e.style.borderLeft = "5px solid " + colors[i];
+
+        e.setAttribute(
+            "aria-label",
+            "Participant " + (i + 1)
+        );
+
+        e.oninput = () => {
+
+            names[i] = e.value;
+
+            draw();
+            save();
+
+        };
+
+        $("nameFields").append(e);
+
+    }
+
 }
 
 
@@ -669,68 +618,58 @@ function validateSettings() {
 // DRAW THE SPINNER
 // ==========================================
 
-function drawSpinner() {
+function draw() {
 
-    const rotor = $("rotor");
+    const r = $("rotor");
 
-    rotor.replaceChildren();
+    r.replaceChildren();
 
-    const armWidth =
+    const w =
         armCount > 6 ? 38 :
         armCount > 4 ? 46 :
         64;
 
     for (let i = 0; i < armCount; i++) {
 
-        const armAngle = i * 360 / armCount;
-
-        const arm = svgElement(
+        const g = el(
             "g",
             {
                 transform:
-                    `rotate(${armAngle} 200 200)`
+                    `rotate(${i * 360 / armCount} 200 200)`
             },
-            rotor
+            r
         );
 
-        const armColour =
-            mode === "name"
-                ? colours[i]
-                : i === 0
-                    ? "url(#gold)"
-                    : "url(#steel)";
-
-        // Main arm
-
-        svgElement(
+        el(
             "rect",
             {
-                x: 200 - armWidth / 2,
+                x: 200 - w / 2,
                 y: 46,
-                width: armWidth,
+                width: w,
                 height: 177,
-                rx: armWidth / 2,
-                fill: armColour,
+                rx: w / 2,
+
+                fill:
+                    mode === "name"
+                        ? colors[i]
+                        : i === 0
+                            ? "url(#gold)"
+                            : "url(#steel)",
+
                 stroke: "#ffffff44",
                 "stroke-width": 2,
                 filter: "url(#shadow)"
             },
-            arm
+            g
         );
 
         if (mode === "name") {
 
-            const displayName =
-                names[i].trim() || "Person " + (i + 1);
+            const n =
+                names[i].trim() ||
+                "Person " + (i + 1);
 
-            const fontSize = Math.min(
-                16,
-                170 / Math.max(displayName.length, 1)
-            );
-
-            // Participant name on each arm
-
-            svgElement(
+            el(
                 "text",
                 {
                     x: 200,
@@ -739,40 +678,27 @@ function drawSpinner() {
                     "text-anchor": "middle",
                     "dominant-baseline": "central",
                     fill: "white",
-                    "font-size": fontSize,
+                    "font-size": Math.min(16, 170 / n.length),
                     "font-weight": 800
                 },
-                arm,
-                displayName
+                g,
+                n
             );
 
         } else if (i === 0) {
 
-            // Golden selection arrow
-
-            svgElement(
+            el(
                 "path",
                 {
-                    d: `
-                        M200 52
-                        L181 80
-                        L193 80
-                        L193 126
-                        L207 126
-                        L207 80
-                        L219 80
-                        Z
-                    `,
+                    d: "M200 52 L181 80 L193 80 L193 126 L207 126 L207 80 L219 80 Z",
                     fill: "white"
                 },
-                arm
+                g
             );
 
         } else {
 
-            // Decorative spinner bearings
-
-            svgElement(
+            el(
                 "circle",
                 {
                     cx: 200,
@@ -782,10 +708,10 @@ function drawSpinner() {
                     stroke: "#94a3b8",
                     "stroke-width": 3
                 },
-                arm
+                g
             );
 
-            svgElement(
+            el(
                 "circle",
                 {
                     cx: 200,
@@ -793,9 +719,11 @@ function drawSpinner() {
                     r: 7,
                     fill: "#64748b"
                 },
-                arm
+                g
             );
+
         }
+
     }
 
     $("actionTitle").textContent = action.trim();
@@ -805,7 +733,8 @@ function drawSpinner() {
     $("fixedPointer").style.display =
         mode === "name" ? "" : "none";
 
-    validateSettings();
+    valid();
+
 }
 
 
@@ -813,31 +742,28 @@ function drawSpinner() {
 // CHANGE SPINNER MODE
 // ==========================================
 
-function setMode(newMode) {
+function setMode(m) {
 
     if (spinning || playing) return;
 
-    mode = newMode;
+    mode = m;
 
-    $("pointMode").classList.toggle(
-        "active",
-        mode === "point"
-    );
+    for (const [id, v] of [
+        ["pointMode", "point"],
+        ["nameMode", "name"]
+    ]) {
 
-    $("nameMode").classList.toggle(
-        "active",
-        mode === "name"
-    );
+        $(id).classList.toggle(
+            "active",
+            mode === v
+        );
 
-    $("pointMode").setAttribute(
-        "aria-pressed",
-        String(mode === "point")
-    );
+        $(id).setAttribute(
+            "aria-pressed",
+            String(mode === v)
+        );
 
-    $("nameMode").setAttribute(
-        "aria-pressed",
-        String(mode === "name")
-    );
+    }
 
     $("nameSettings").hidden = mode !== "name";
 
@@ -848,8 +774,30 @@ function setMode(newMode) {
             ? "Enter the action and every participant's name."
             : "Tap the centre of the spinner to begin.";
 
-    drawSpinner();
-    saveSettings();
+    draw();
+    save();
+
+}
+
+
+// ==========================================
+// RANDOM NUMBER GENERATOR
+// ==========================================
+
+function rand() {
+
+    if (window.crypto?.getRandomValues) {
+
+        const a = new Uint32Array(1);
+
+        crypto.getRandomValues(a);
+
+        return a[0] / 4294967296;
+
+    }
+
+    return Math.random();
+
 }
 
 
@@ -859,22 +807,29 @@ function setMode(newMode) {
 
 function spin() {
 
-    if (spinning || !validateSettings()) return;
+    if (spinning || !valid()) return;
 
     spinning = true;
     playing = true;
 
-    // Hide all customisation fields
+    // Hide customisation settings
 
     $("setup").hidden = true;
 
     $("app").classList.add("playing");
 
-    $("spinButton").hidden = true;
-    $("againButton").hidden = true;
-    $("resetButton").hidden = true;
+    for (const id of [
+        "spinButton",
+        "againButton",
+        "resetButton"
+    ]) {
+
+        $(id).hidden = true;
+
+    }
 
     $("result").textContent = "";
+
     $("result").classList.remove("reveal");
 
     $("hubText").textContent = "•••";
@@ -882,96 +837,68 @@ function spin() {
     $("hint").textContent =
         "Round and round it goes...";
 
-    // Select the result
+    valid();
 
-    let winner = -1;
-    let targetAngle;
+    // Randomly select the winner
 
-    if (mode === "name") {
+    const win = Math.floor(rand() * armCount);
 
-        winner = Math.floor(
-            randomFraction() * armCount
-        );
+    const target =
+        mode === "name"
+            ? (360 - win * 360 / armCount) % 360
+            : rand() * 360;
 
-        // Align the winning arm with the fixed arrow
+    // Add six to nine full rotations
 
-        targetAngle =
-            (360 - winner * 360 / armCount) % 360;
-
-    } else {
-
-        // Random physical direction
-
-        targetAngle = randomFraction() * 360;
-    }
-
-    // Add between six and nine full rotations
-
-    const fullTurns =
-        6 + Math.floor(randomFraction() * 4);
-
-    const currentAngle =
-        ((rotation % 360) + 360) % 360;
-
-    const remainingAngle =
-        (targetAngle - currentAngle + 360) % 360;
-
-    const nextRotation =
+    const next =
         rotation +
-        fullTurns * 360 +
-        remainingAngle;
+        (6 + Math.floor(rand() * 4)) * 360 +
+        (target - rotation + 360) % 360;
 
-    const duration =
-        4500 + randomFraction() * 1500;
+    const r = $("rotor");
 
-    const rotor = $("rotor");
+    // Animate the spinner
 
-    // Smooth spin with gradual deceleration
-
-    spinAnimation = rotor.animate(
+    const anim = r.animate(
         [
             {
                 transform: `rotate(${rotation}deg)`
             },
             {
-                transform: `rotate(${nextRotation}deg)`
+                transform: `rotate(${next}deg)`
             }
         ],
         {
-            duration: duration,
-            easing: "cubic-bezier(0.12, 0.65, 0.12, 1)",
+            duration: 4500 + rand() * 1500,
+            easing: "cubic-bezier(.12,.65,.12,1)",
             fill: "forwards"
         }
     );
 
-    spinAnimation.onfinish = () => {
+    // Once the spinner stops
 
-        rotation = nextRotation % 360;
+    anim.onfinish = () => {
 
-        rotor.style.transform =
+        rotation = next % 360;
+
+        r.style.transform =
             `rotate(${rotation}deg)`;
 
-        spinAnimation.cancel();
-        spinAnimation = null;
+        anim.cancel();
 
         spinning = false;
 
         $("hubText").textContent = "AGAIN";
 
-        if (mode === "name") {
-
-            $("result").textContent =
-                names[winner].trim() + ", you're up!";
-
-        } else {
-
-            $("result").textContent =
-                "You're up!";
-        }
+        $("result").textContent =
+            mode === "name"
+                ? names[win].trim() + ", you're up!"
+                : "You're up!";
 
         $("result").classList.add("reveal");
 
         $("againButton").hidden = false;
+
         $("resetButton").hidden = false;
 
         $("hint").textContent =
@@ -979,16 +906,20 @@ function spin() {
                 ? "Whoever the golden arrow points towards is up!"
                 : "Spin again or customise your spinner.";
 
-        // Optional vibration on supported phones
+        // Vibrate on supported phones
 
-        if (navigator.vibrate) {
-            navigator.vibrate(120);
-        }
+        try {
 
-        validateSettings();
+            navigator.vibrate?.(120);
+
+        } catch (e) {}
+
+        valid();
+
     };
 
-    saveSettings();
+    save();
+
 }
 
 
@@ -1010,107 +941,99 @@ function reset() {
     $("app").classList.remove("playing");
 
     $("spinButton").hidden = false;
+
     $("againButton").hidden = true;
+
     $("resetButton").hidden = true;
 
     $("result").textContent = "";
-    $("result").classList.remove("reveal");
 
     $("hubText").textContent = "SPIN";
 
-    $("hint").textContent =
-        "Tap the centre of the spinner to begin.";
+    setMode(mode);
 
-    drawSpinner();
-    validateSettings();
 }
 
 
 // ==========================================
-// BUTTONS AND INPUT EVENTS
+// INITIALISE APP
 // ==========================================
 
-$("pointMode").addEventListener(
-    "click",
-    () => setMode("point")
-);
+for (let i = 2; i <= 8; i++) {
 
-$("nameMode").addEventListener(
-    "click",
-    () => setMode("name")
-);
+    $("armCount").add(
+        new Option(i + " arms", i)
+    );
 
-$("armCount").addEventListener(
-    "change",
-    event => {
+}
 
-        armCount = Number(event.target.value);
+$("armCount").value = armCount;
 
-        createNameFields();
-        drawSpinner();
-        saveSettings();
-    }
-);
-
-$("actionInput").addEventListener(
-    "input",
-    event => {
-
-        action = event.target.value;
-
-        drawSpinner();
-        saveSettings();
-    }
-);
-
-$("spinButton").addEventListener(
-    "click",
-    spin
-);
-
-$("againButton").addEventListener(
-    "click",
-    spin
-);
-
-$("resetButton").addEventListener(
-    "click",
-    reset
-);
-
-$("hub").addEventListener(
-    "click",
-    spin
-);
-
-$("hub").addEventListener(
-    "keydown",
-    event => {
-
-        if (
-            event.key === "Enter" ||
-            event.key === " "
-        ) {
-            event.preventDefault();
-            spin();
-        }
-    }
-);
-
-
-// ==========================================
-// INITIALISE THE APP
-// ==========================================
-
-loadSettings();
-
-$("armCount").value = String(armCount);
 $("actionInput").value = action;
 
-createNameFields();
+$("armCount").onchange = e => {
+
+    armCount = Number(e.target.value);
+
+    fields();
+    draw();
+    save();
+
+};
+
+$("actionInput").oninput = e => {
+
+    action = e.target.value;
+
+    draw();
+    save();
+
+};
+
+$("pointMode").onclick = () => setMode("point");
+
+$("nameMode").onclick = () => setMode("name");
+
+$("spinButton").onclick = spin;
+
+$("againButton").onclick = spin;
+
+$("hub").onclick = spin;
+
+$("resetButton").onclick = reset;
+
+$("hub").onkeydown = e => {
+
+    if (e.key === "Enter" || e.key === " ") {
+
+        e.preventDefault();
+
+        spin();
+
+    }
+
+};
+
+fields();
+
 setMode(mode);
-drawSpinner();
-validateSettings();
+
+
+// ==========================================
+// PWA SERVICE WORKER REGISTRATION
+// ==========================================
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", () => {
+
+        navigator.serviceWorker
+            .register("./service-worker.js")
+            .catch(console.warn);
+
+    });
+
+}
 
 </script>
 
