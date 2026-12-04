@@ -1,0 +1,1118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>You're Up! – Let the spinner decide</title>
+
+<style>
+:root {
+    --background: #0b1120;
+    --panel: #111827;
+    --field: #1e293b;
+    --border: #475569;
+    --gold: #fbbf24;
+    --muted: #94a3b8;
+    --white: #f8fafc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--background);
+    color: var(--white);
+    font-family: Arial, Helvetica, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+    max-width: 600px;
+    min-height: 100dvh;
+    margin: auto;
+    padding: 22px 16px;
+    text-align: center;
+    background: var(--panel);
+}
+
+h1 {
+    margin: 5px 0;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 8px 0 24px;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-weight: bold;
+    color: white;
+    background: #334155;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:active {
+    filter: brightness(1.15);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--field);
+    border-radius: 14px;
+    padding: 5px;
+    margin-bottom: 20px;
+}
+
+.tabs button {
+    flex: 1;
+    font-size: 14px;
+    background: transparent;
+}
+
+.tabs button.active {
+    background: #d97706;
+}
+
+label {
+    display: block;
+    text-align: left;
+    color: #cbd5e1;
+    font-size: 14px;
+    margin: 14px 0 7px;
+}
+
+input, select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    background: var(--field);
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--gold);
+}
+
+.names {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.name-field {
+    border-left: 5px solid;
+}
+
+#actionTitle {
+    font-size: clamp(23px, 6vw, 36px);
+    font-weight: 900;
+    margin: 22px 0 5px;
+    overflow-wrap: anywhere;
+}
+
+#stage {
+    width: 100%;
+    max-width: 340px;
+    margin: 12px auto;
+    transition: max-width 0.3s ease;
+}
+
+.app.playing #stage {
+    max-width: min(550px, 58dvh);
+}
+
+svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+#rotor {
+    transform-origin: 200px 200px;
+}
+
+#hub {
+    cursor: pointer;
+    outline: none;
+}
+
+#hub:focus-visible circle {
+    stroke: #fbbf24;
+}
+
+#result {
+    font-size: clamp(22px, 6vw, 34px);
+    font-weight: 900;
+    color: var(--gold);
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+#result.reveal {
+    animation: reveal 0.5s ease-out;
+}
+
+@keyframes reveal {
+    0% {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+    70% {
+        transform: scale(1.06);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.primary {
+    width: 100%;
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    font-size: 18px;
+    padding: 16px;
+}
+
+.secondary {
+    width: 100%;
+    margin-top: 10px;
+    background: #334155;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 15px 0;
+}
+
+.footer {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 25px;
+    letter-spacing: 1px;
+}
+
+.app.playing .subtitle,
+.app.playing .footer {
+    display: none;
+}
+
+.app.playing h1 {
+    font-size: 24px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 360px) {
+    .app {
+        padding: 15px 10px;
+    }
+
+    .tabs button {
+        font-size: 12px;
+        padding: 12px 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app" id="app">
+
+    <h1>YOU'RE UP!</h1>
+    <div class="subtitle">Let the spinner decide.</div>
+
+    <!-- CUSTOMISATION SETTINGS -->
+
+    <section id="setup">
+
+        <div class="tabs">
+            <button id="pointMode" class="active">
+                Point &amp; Spin
+            </button>
+
+            <button id="nameMode">
+                Name &amp; Spin
+            </button>
+        </div>
+
+        <label for="armCount">Number of arms</label>
+
+        <select id="armCount">
+            <option value="2">2 arms</option>
+            <option value="3" selected>3 arms</option>
+            <option value="4">4 arms</option>
+            <option value="5">5 arms</option>
+            <option value="6">6 arms</option>
+            <option value="7">7 arms</option>
+            <option value="8">8 arms</option>
+        </select>
+
+        <div id="nameSettings" hidden>
+
+            <label for="actionInput">
+                What's the action?
+            </label>
+
+            <input
+                id="actionInput"
+                type="text"
+                placeholder="e.g. Who's buying the next round?"
+                maxlength="80"
+                autocomplete="off"
+            >
+
+            <label>Participant names</label>
+
+            <div class="names" id="nameFields"></div>
+
+        </div>
+
+        <p class="hint" id="pointHelp">
+            Place your phone flat in the middle of the group.
+            Whoever the golden arrow points towards is up!
+        </p>
+
+    </section>
+
+    <!-- ACTION HEADING -->
+
+    <div id="actionTitle" hidden></div>
+
+    <!-- SPINNER -->
+
+    <div id="stage">
+
+        <svg viewBox="0 0 400 400"
+             aria-label="Decision spinner">
+
+            <defs>
+
+                <linearGradient id="steel"
+                    x1="0" y1="0" x2="1" y2="1">
+                    <stop stop-color="#94a3b8"/>
+                    <stop offset=".5" stop-color="#475569"/>
+                    <stop offset="1" stop-color="#1e293b"/>
+                </linearGradient>
+
+                <linearGradient id="gold"
+                    x1="0" y1="0" x2="1" y2="1">
+                    <stop stop-color="#fde68a"/>
+                    <stop offset=".5" stop-color="#f59e0b"/>
+                    <stop offset="1" stop-color="#b45309"/>
+                </linearGradient>
+
+                <radialGradient id="base">
+                    <stop stop-color="#243244"/>
+                    <stop offset="1" stop-color="#0b1220"/>
+                </radialGradient>
+
+                <filter id="shadow"
+                    x="-30%" y="-30%"
+                    width="160%" height="160%">
+                    <feDropShadow
+                        dx="0"
+                        dy="3"
+                        stdDeviation="4"
+                        flood-color="#000000"
+                        flood-opacity=".4"
+                    />
+                </filter>
+
+            </defs>
+
+            <!-- Outer spinner housing -->
+
+            <circle
+                cx="200" cy="200" r="190"
+                fill="url(#base)"
+                stroke="#475569"
+                stroke-width="2"
+            />
+
+            <circle
+                cx="200" cy="200" r="174"
+                fill="none"
+                stroke="#475569"
+                stroke-width="4"
+                stroke-dasharray="2 10"
+            />
+
+            <circle
+                cx="200" cy="200" r="163"
+                fill="none"
+                stroke="#334155"
+                stroke-width="1"
+            />
+
+            <!-- Rotating arms -->
+
+            <g id="rotor"></g>
+
+            <!-- Fixed arrow for Name & Spin -->
+
+            <g id="fixedPointer">
+
+                <path
+                    d="M182 5 L218 5 L200 38 Z"
+                    fill="#fbbf24"
+                    stroke="#111827"
+                    stroke-width="2"
+                    filter="url(#shadow)"
+                />
+
+            </g>
+
+            <!-- Centre spin button -->
+
+            <g id="hub"
+               role="button"
+               tabindex="0"
+               aria-label="Spin the spinner">
+
+                <circle
+                    cx="200" cy="200" r="45"
+                    fill="#0f172a"
+                    stroke="#94a3b8"
+                    stroke-width="3"
+                    filter="url(#shadow)"
+                />
+
+                <circle
+                    cx="200" cy="200" r="35"
+                    fill="url(#steel)"
+                    stroke="#64748b"
+                    stroke-width="1"
+                />
+
+                <text
+                    id="hubText"
+                    x="200" y="205"
+                    fill="white"
+                    text-anchor="middle"
+                    font-size="15"
+                    font-weight="bold">
+                    SPIN
+                </text>
+
+            </g>
+
+        </svg>
+
+    </div>
+
+    <!-- RESULTS AND BUTTONS -->
+
+    <div id="result" aria-live="polite"></div>
+
+    <button id="spinButton" class="primary">
+        SPIN
+    </button>
+
+    <button id="againButton" class="primary" hidden>
+        SPIN AGAIN
+    </button>
+
+    <button id="resetButton" class="secondary" hidden>
+        RESET / CUSTOMISE
+    </button>
+
+    <p id="hint" class="hint">
+        Tap the centre of the spinner to begin.
+    </p>
+
+    <div class="footer">
+        YOU'RE UP! &bull; VERSION 1.0
+    </div>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const STORAGE_KEY = "youre-up-settings-v1";
+
+const colours = [
+    "#b7791f",
+    "#2563eb",
+    "#059669",
+    "#9333ea",
+    "#dc4545",
+    "#0891b2",
+    "#be185d",
+    "#658719"
+];
+
+let mode = "point";
+let armCount = 3;
+let names = Array(8).fill("");
+let action = "Who's shout?";
+
+let rotation = 0;
+let spinning = false;
+let playing = false;
+let spinAnimation = null;
+
+
+// ==========================================
+// SAVE AND LOAD SETTINGS
+// ==========================================
+
+function saveSettings() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+                mode,
+                armCount,
+                names,
+                action
+            })
+        );
+    } catch (error) {
+        // App still works if storage is unavailable.
+    }
+}
+
+function loadSettings() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY)
+        );
+
+        if (!saved) return;
+
+        mode = saved.mode === "name"
+            ? "name"
+            : "point";
+
+        const count = Number(saved.armCount);
+
+        if (
+            Number.isInteger(count) &&
+            count >= 2 &&
+            count <= 8
+        ) {
+            armCount = count;
+        }
+
+        if (Array.isArray(saved.names)) {
+            names = Array.from(
+                { length: 8 },
+                (_, i) =>
+                    typeof saved.names[i] === "string"
+                        ? saved.names[i].slice(0, 22)
+                        : ""
+            );
+        }
+
+        if (typeof saved.action === "string") {
+            action = saved.action.slice(0, 80);
+        }
+
+    } catch (error) {
+        // Use default settings.
+    }
+}
+
+
+// ==========================================
+// SVG ELEMENT HELPER
+// ==========================================
+
+function svgElement(tag, attributes, parent, text) {
+
+    const element = document.createElementNS(
+        SVG_NS,
+        tag
+    );
+
+    Object.entries(attributes).forEach(
+        ([key, value]) => {
+            element.setAttribute(key, value);
+        }
+    );
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    parent.appendChild(element);
+
+    return element;
+}
+
+
+// ==========================================
+// RANDOM NUMBER GENERATOR
+// ==========================================
+
+function randomFraction() {
+
+    if (window.crypto && window.crypto.getRandomValues) {
+
+        const values = new Uint32Array(1);
+
+        window.crypto.getRandomValues(values);
+
+        return values[0] / 4294967296;
+    }
+
+    return Math.random();
+}
+
+
+// ==========================================
+// PARTICIPANT NAME FIELDS
+// ==========================================
+
+function createNameFields() {
+
+    const container = $("nameFields");
+
+    container.replaceChildren();
+
+    for (let i = 0; i < armCount; i++) {
+
+        const input = document.createElement("input");
+
+        input.type = "text";
+        input.placeholder = "Person " + (i + 1);
+        input.value = names[i];
+        input.maxLength = 22;
+        input.autocomplete = "off";
+        input.className = "name-field";
+
+        input.style.borderLeftColor = colours[i];
+
+        input.setAttribute(
+            "aria-label",
+            "Participant " + (i + 1)
+        );
+
+        input.addEventListener("input", () => {
+
+            names[i] = input.value;
+
+            drawSpinner();
+            validateSettings();
+            saveSettings();
+
+        });
+
+        container.appendChild(input);
+    }
+}
+
+
+// ==========================================
+// VALIDATE SETTINGS
+// ==========================================
+
+function validateSettings() {
+
+    const valid =
+        mode === "point" ||
+        (
+            action.trim().length > 0 &&
+            names
+                .slice(0, armCount)
+                .every(name => name.trim().length > 0)
+        );
+
+    $("spinButton").disabled = !valid;
+
+    $("hub").setAttribute(
+        "aria-disabled",
+        String(!valid || spinning)
+    );
+
+    return valid;
+}
+
+
+// ==========================================
+// DRAW THE SPINNER
+// ==========================================
+
+function drawSpinner() {
+
+    const rotor = $("rotor");
+
+    rotor.replaceChildren();
+
+    const armWidth =
+        armCount > 6 ? 38 :
+        armCount > 4 ? 46 :
+        64;
+
+    for (let i = 0; i < armCount; i++) {
+
+        const armAngle = i * 360 / armCount;
+
+        const arm = svgElement(
+            "g",
+            {
+                transform:
+                    `rotate(${armAngle} 200 200)`
+            },
+            rotor
+        );
+
+        const armColour =
+            mode === "name"
+                ? colours[i]
+                : i === 0
+                    ? "url(#gold)"
+                    : "url(#steel)";
+
+        // Main arm
+
+        svgElement(
+            "rect",
+            {
+                x: 200 - armWidth / 2,
+                y: 46,
+                width: armWidth,
+                height: 177,
+                rx: armWidth / 2,
+                fill: armColour,
+                stroke: "#ffffff44",
+                "stroke-width": 2,
+                filter: "url(#shadow)"
+            },
+            arm
+        );
+
+        if (mode === "name") {
+
+            const displayName =
+                names[i].trim() || "Person " + (i + 1);
+
+            const fontSize = Math.min(
+                16,
+                170 / Math.max(displayName.length, 1)
+            );
+
+            // Participant name on each arm
+
+            svgElement(
+                "text",
+                {
+                    x: 200,
+                    y: 108,
+                    transform: "rotate(90 200 108)",
+                    "text-anchor": "middle",
+                    "dominant-baseline": "central",
+                    fill: "white",
+                    "font-size": fontSize,
+                    "font-weight": 800
+                },
+                arm,
+                displayName
+            );
+
+        } else if (i === 0) {
+
+            // Golden selection arrow
+
+            svgElement(
+                "path",
+                {
+                    d: `
+                        M200 52
+                        L181 80
+                        L193 80
+                        L193 126
+                        L207 126
+                        L207 80
+                        L219 80
+                        Z
+                    `,
+                    fill: "white"
+                },
+                arm
+            );
+
+        } else {
+
+            // Decorative spinner bearings
+
+            svgElement(
+                "circle",
+                {
+                    cx: 200,
+                    cy: 78,
+                    r: 15,
+                    fill: "#111827",
+                    stroke: "#94a3b8",
+                    "stroke-width": 3
+                },
+                arm
+            );
+
+            svgElement(
+                "circle",
+                {
+                    cx: 200,
+                    cy: 78,
+                    r: 7,
+                    fill: "#64748b"
+                },
+                arm
+            );
+        }
+    }
+
+    $("actionTitle").textContent = action.trim();
+
+    $("actionTitle").hidden = mode !== "name";
+
+    $("fixedPointer").style.display =
+        mode === "name" ? "" : "none";
+
+    validateSettings();
+}
+
+
+// ==========================================
+// CHANGE SPINNER MODE
+// ==========================================
+
+function setMode(newMode) {
+
+    if (spinning || playing) return;
+
+    mode = newMode;
+
+    $("pointMode").classList.toggle(
+        "active",
+        mode === "point"
+    );
+
+    $("nameMode").classList.toggle(
+        "active",
+        mode === "name"
+    );
+
+    $("pointMode").setAttribute(
+        "aria-pressed",
+        String(mode === "point")
+    );
+
+    $("nameMode").setAttribute(
+        "aria-pressed",
+        String(mode === "name")
+    );
+
+    $("nameSettings").hidden = mode !== "name";
+
+    $("pointHelp").hidden = mode !== "point";
+
+    $("hint").textContent =
+        mode === "name"
+            ? "Enter the action and every participant's name."
+            : "Tap the centre of the spinner to begin.";
+
+    drawSpinner();
+    saveSettings();
+}
+
+
+// ==========================================
+// SPIN THE SPINNER
+// ==========================================
+
+function spin() {
+
+    if (spinning || !validateSettings()) return;
+
+    spinning = true;
+    playing = true;
+
+    // Hide all customisation fields
+
+    $("setup").hidden = true;
+
+    $("app").classList.add("playing");
+
+    $("spinButton").hidden = true;
+    $("againButton").hidden = true;
+    $("resetButton").hidden = true;
+
+    $("result").textContent = "";
+    $("result").classList.remove("reveal");
+
+    $("hubText").textContent = "•••";
+
+    $("hint").textContent =
+        "Round and round it goes...";
+
+    // Select the result
+
+    let winner = -1;
+    let targetAngle;
+
+    if (mode === "name") {
+
+        winner = Math.floor(
+            randomFraction() * armCount
+        );
+
+        // Align the winning arm with the fixed arrow
+
+        targetAngle =
+            (360 - winner * 360 / armCount) % 360;
+
+    } else {
+
+        // Random physical direction
+
+        targetAngle = randomFraction() * 360;
+    }
+
+    // Add between six and nine full rotations
+
+    const fullTurns =
+        6 + Math.floor(randomFraction() * 4);
+
+    const currentAngle =
+        ((rotation % 360) + 360) % 360;
+
+    const remainingAngle =
+        (targetAngle - currentAngle + 360) % 360;
+
+    const nextRotation =
+        rotation +
+        fullTurns * 360 +
+        remainingAngle;
+
+    const duration =
+        4500 + randomFraction() * 1500;
+
+    const rotor = $("rotor");
+
+    // Smooth spin with gradual deceleration
+
+    spinAnimation = rotor.animate(
+        [
+            {
+                transform: `rotate(${rotation}deg)`
+            },
+            {
+                transform: `rotate(${nextRotation}deg)`
+            }
+        ],
+        {
+            duration: duration,
+            easing: "cubic-bezier(0.12, 0.65, 0.12, 1)",
+            fill: "forwards"
+        }
+    );
+
+    spinAnimation.onfinish = () => {
+
+        rotation = nextRotation % 360;
+
+        rotor.style.transform =
+            `rotate(${rotation}deg)`;
+
+        spinAnimation.cancel();
+        spinAnimation = null;
+
+        spinning = false;
+
+        $("hubText").textContent = "AGAIN";
+
+        if (mode === "name") {
+
+            $("result").textContent =
+                names[winner].trim() + ", you're up!";
+
+        } else {
+
+            $("result").textContent =
+                "You're up!";
+        }
+
+        $("result").classList.add("reveal");
+
+        $("againButton").hidden = false;
+        $("resetButton").hidden = false;
+
+        $("hint").textContent =
+            mode === "point"
+                ? "Whoever the golden arrow points towards is up!"
+                : "Spin again or customise your spinner.";
+
+        // Optional vibration on supported phones
+
+        if (navigator.vibrate) {
+            navigator.vibrate(120);
+        }
+
+        validateSettings();
+    };
+
+    saveSettings();
+}
+
+
+// ==========================================
+// RESET AND CUSTOMISE
+// ==========================================
+
+function reset() {
+
+    if (spinning) return;
+
+    playing = false;
+    rotation = 0;
+
+    $("rotor").style.transform = "rotate(0deg)";
+
+    $("setup").hidden = false;
+
+    $("app").classList.remove("playing");
+
+    $("spinButton").hidden = false;
+    $("againButton").hidden = true;
+    $("resetButton").hidden = true;
+
+    $("result").textContent = "";
+    $("result").classList.remove("reveal");
+
+    $("hubText").textContent = "SPIN";
+
+    $("hint").textContent =
+        "Tap the centre of the spinner to begin.";
+
+    drawSpinner();
+    validateSettings();
+}
+
+
+// ==========================================
+// BUTTONS AND INPUT EVENTS
+// ==========================================
+
+$("pointMode").addEventListener(
+    "click",
+    () => setMode("point")
+);
+
+$("nameMode").addEventListener(
+    "click",
+    () => setMode("name")
+);
+
+$("armCount").addEventListener(
+    "change",
+    event => {
+
+        armCount = Number(event.target.value);
+
+        createNameFields();
+        drawSpinner();
+        saveSettings();
+    }
+);
+
+$("actionInput").addEventListener(
+    "input",
+    event => {
+
+        action = event.target.value;
+
+        drawSpinner();
+        saveSettings();
+    }
+);
+
+$("spinButton").addEventListener(
+    "click",
+    spin
+);
+
+$("againButton").addEventListener(
+    "click",
+    spin
+);
+
+$("resetButton").addEventListener(
+    "click",
+    reset
+);
+
+$("hub").addEventListener(
+    "click",
+    spin
+);
+
+$("hub").addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            event.key === "Enter" ||
+            event.key === " "
+        ) {
+            event.preventDefault();
+            spin();
+        }
+    }
+);
+
+
+// ==========================================
+// INITIALISE THE APP
+// ==========================================
+
+loadSettings();
+
+$("armCount").value = String(armCount);
+$("actionInput").value = action;
+
+createNameFields();
+setMode(mode);
+drawSpinner();
+validateSettings();
+
+</script>
+
+</body>
+</html>
