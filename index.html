@@ -245,17 +245,22 @@ svg {
 
         <select id="armCount"></select>
 
+        <!-- ACTION FIELD FOR BOTH MODES -->
+
+        <label for="actionInput">
+            What's the action?
+        </label>
+
+        <input
+            id="actionInput"
+            maxlength="80"
+            placeholder="Who's buying the next round?"
+            autocomplete="off"
+        >
+
+        <!-- NAME AND SPIN SETTINGS -->
+
         <div id="nameSettings" hidden>
-
-            <label for="actionInput">
-                What's the action?
-            </label>
-
-            <input
-                id="actionInput"
-                maxlength="80"
-                placeholder="Who's buying the next round?"
-            >
 
             <label>Participant names</label>
 
@@ -270,9 +275,9 @@ svg {
 
     </section>
 
-    <!-- ACTION HEADING -->
+    <!-- ACTION HEADING FOR BOTH MODES -->
 
-    <div id="actionTitle" hidden></div>
+    <div id="actionTitle"></div>
 
     <!-- SPINNER -->
 
@@ -424,7 +429,7 @@ svg {
     </p>
 
     <div class="footer">
-        YOU'RE UP! &bull; VERSION 1.1
+        YOU'RE UP! &bull; VERSION 1.2
     </div>
 
 </main>
@@ -555,10 +560,13 @@ function el(tag, attrs, parent, txt) {
 
 function valid() {
 
+    // Both modes require an action.
+    // Name & Spin also requires every name.
+
     const ok =
-        mode === "point" ||
+        action.trim().length > 0 &&
         (
-            action.trim() &&
+            mode === "point" ||
             names.slice(0, armCount).every(n => n.trim())
         );
 
@@ -726,9 +734,13 @@ function draw() {
 
     }
 
+    // Display the action heading in BOTH modes.
+
     $("actionTitle").textContent = action.trim();
 
-    $("actionTitle").hidden = mode !== "name";
+    $("actionTitle").hidden = false;
+
+    // The fixed pointer is only used in Name & Spin.
 
     $("fixedPointer").style.display =
         mode === "name" ? "" : "none";
@@ -772,7 +784,7 @@ function setMode(m) {
     $("hint").textContent =
         mode === "name"
             ? "Enter the action and every participant's name."
-            : "Tap the centre of the spinner to begin.";
+            : "Enter the action and tap the centre of the spinner.";
 
     draw();
     save();
@@ -812,7 +824,7 @@ function spin() {
     spinning = true;
     playing = true;
 
-    // Hide customisation settings
+    // Hide all customisation settings.
 
     $("setup").hidden = true;
 
@@ -839,7 +851,7 @@ function spin() {
 
     valid();
 
-    // Randomly select the winner
+    // Randomly select the winner.
 
     const win = Math.floor(rand() * armCount);
 
@@ -848,7 +860,7 @@ function spin() {
             ? (360 - win * 360 / armCount) % 360
             : rand() * 360;
 
-    // Add six to nine full rotations
+    // Add six to nine full rotations.
 
     const next =
         rotation +
@@ -857,7 +869,7 @@ function spin() {
 
     const r = $("rotor");
 
-    // Animate the spinner
+    // Animate the spinner.
 
     const anim = r.animate(
         [
@@ -875,7 +887,7 @@ function spin() {
         }
     );
 
-    // Once the spinner stops
+    // Once the spinner stops.
 
     anim.onfinish = () => {
 
@@ -906,7 +918,7 @@ function spin() {
                 ? "Whoever the golden arrow points towards is up!"
                 : "Spin again or customise your spinner.";
 
-        // Vibrate on supported phones
+        // Vibrate on supported phones.
 
         try {
 
@@ -947,6 +959,8 @@ function reset() {
     $("resetButton").hidden = true;
 
     $("result").textContent = "";
+
+    $("result").classList.remove("reveal");
 
     $("hubText").textContent = "SPIN";
 
@@ -998,9 +1012,9 @@ $("spinButton").onclick = spin;
 
 $("againButton").onclick = spin;
 
-$("hub").onclick = spin;
-
 $("resetButton").onclick = reset;
+
+$("hub").onclick = spin;
 
 $("hub").onkeydown = e => {
 
